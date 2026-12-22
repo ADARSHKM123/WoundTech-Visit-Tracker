@@ -1,4 +1,4 @@
-import app from './app.ts'
+import createApp from './app.ts'
 import { openDatabase } from './config/database.ts'
 
 const host = '127.0.0.1'
@@ -9,6 +9,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 const db = openDatabase()
+const app = createApp(db)
 
 const server = app.listen(port, host, (error) => {
   if (error) {
