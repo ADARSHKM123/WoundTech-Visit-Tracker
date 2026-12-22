@@ -16,7 +16,7 @@ export default function ResultsPanel({
     <section className={styles.panel}>
       {toolbar != null && <div className={styles.toolbar}>{toolbar}</div>}
       {children}
-      {footer != null && <div className={styles.footer}>{footer}</div>}
+      {footer != null && <footer className={styles.footer}>{footer}</footer>}
     </section>
   )
 }
