@@ -87,8 +87,12 @@
 }
 
 .close:hover,
-.footer button:enabled:hover {
+.footer button:not(.save):hover {
   background-color: var(--color-search);
+}
+
+.save:enabled:hover {
+  background-color: var(--color-text);
 }
 
 .footer .save {

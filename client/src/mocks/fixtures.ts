@@ -1,78 +1,82 @@
-import type { Visit } from '../features/visits/visits.types'
+import type { CreateVisit, Visit } from '../features/visits/visits.types'
 
-// Fictional history in the same shape as the future visit list response.
+export const sampleClinicians = [
+  { id: 1, fullName: 'Dr. Sarah Chen' },
+  { id: 2, fullName: 'James Okafor' },
+  { id: 3, fullName: 'Maria Santos' },
+  { id: 4, fullName: 'Emily Patel' },
+]
+
+export const samplePatients = [
+  { id: 1, fullName: 'Margaret Ellis' },
+  { id: 2, fullName: 'Robert Alvarez' },
+  { id: 3, fullName: 'Linda Park' },
+  { id: 4, fullName: 'Walter Brooks' },
+  { id: 5, fullName: 'Dorothy Nguyen' },
+]
+
+// Simulate the names and ID that the API will include in the visit history.
+export function makeSampleVisit(id: number, input: CreateVisit): Visit {
+  const patient = samplePatients.find((person) => person.id === input.patientId)
+  const clinician = sampleClinicians.find((person) => person.id === input.clinicianId)
+  if (!patient || !clinician) throw new Error('Unknown sample patient or clinician.')
+
+  return {
+    ...input,
+    id,
+    patientName: patient.fullName,
+    clinicianName: clinician.fullName,
+    notes: input.notes ?? null,
+  }
+}
+
 // These UTC timestamps reproduce the design's times in India (UTC+05:30).
 export const sampleVisits: readonly Visit[] = [
-  {
-    id: 8,
+  makeSampleVisit(8, {
     patientId: 1,
-    patientName: 'Margaret Ellis',
     clinicianId: 1,
-    clinicianName: 'Dr. Sarah Chen',
     visitedAt: '2026-12-21T05:12:00.000Z',
     notes: 'Pressure injury, sacrum. Granulation improving; dressing changed.',
-  },
-  {
-    id: 7,
+  }),
+  makeSampleVisit(7, {
     patientId: 2,
-    patientName: 'Robert Alvarez',
     clinicianId: 2,
-    clinicianName: 'James Okafor',
     visitedAt: '2026-12-21T03:45:00.000Z',
     notes: 'Diabetic foot ulcer, left heel. Offloading reviewed with caregiver.',
-  },
-  {
-    id: 6,
+  }),
+  makeSampleVisit(6, {
     patientId: 3,
-    patientName: 'Linda Park',
     clinicianId: 1,
-    clinicianName: 'Dr. Sarah Chen',
     visitedAt: '2026-12-20T10:00:00.000Z',
     notes: 'Venous leg ulcer, right calf. Compression wrap applied.',
-  },
-  {
-    id: 5,
+  }),
+  makeSampleVisit(5, {
     patientId: 4,
-    patientName: 'Walter Brooks',
     clinicianId: 3,
-    clinicianName: 'Maria Santos',
     visitedAt: '2026-12-20T05:35:00.000Z',
-    notes: null,
-  },
-  {
-    id: 4,
+  }),
+  makeSampleVisit(4, {
     patientId: 1,
-    patientName: 'Margaret Ellis',
     clinicianId: 2,
-    clinicianName: 'James Okafor',
     visitedAt: '2026-12-19T10:50:00.000Z',
     notes: 'Wound measured 3.1 × 2.4 cm.',
-  },
-  {
-    id: 3,
+  }),
+  makeSampleVisit(3, {
     patientId: 5,
-    patientName: 'Dorothy Nguyen',
     clinicianId: 3,
-    clinicianName: 'Maria Santos',
     visitedAt: '2026-12-19T04:30:00.000Z',
     notes: 'Initial assessment. Surgical wound, abdomen.',
-  },
-  {
-    id: 2,
+  }),
+  makeSampleVisit(2, {
     patientId: 2,
-    patientName: 'Robert Alvarez',
     clinicianId: 1,
-    clinicianName: 'Dr. Sarah Chen',
     visitedAt: '2026-12-18T09:15:00.000Z',
     notes: 'Debridement performed. Follow-up in 3 days.',
-  },
-  {
-    id: 1,
+  }),
+  makeSampleVisit(1, {
     patientId: 3,
-    patientName: 'Linda Park',
     clinicianId: 4,
-    clinicianName: 'Emily Patel',
     visitedAt: '2026-12-17T04:00:00.000Z',
     notes: 'Dressing changed. Reviewed home care instructions.',
-  },
+  }),
 ]

@@ -3,21 +3,34 @@ import { ArrowUpDown, Calendar, SlidersHorizontal } from 'lucide-react'
 import PageHeading from '../components/layout/PageHeading'
 import Drawer from '../components/ui/Drawer'
 import EmptyResults from '../components/ui/EmptyResults'
-import styles from '../components/ui/FormFields.module.css'
 import ResultsFooter from '../components/ui/ResultsFooter'
 import ResultsPanel from '../components/ui/ResultsPanel'
 import SearchInput from '../components/ui/SearchInput'
 import ToolbarButton from '../components/ui/ToolbarButton'
+import VisitForm from '../features/visits/VisitForm'
 import VisitTable from '../features/visits/VisitTable'
 import { selectVisits } from '../features/visits/visits.selectors'
-import { sampleVisits } from '../mocks/fixtures'
+import type { CreateVisit, Visit } from '../features/visits/visits.types'
+import { sampleClinicians, samplePatients } from '../mocks/fixtures'
 import { formatPageDate } from '../utils/dates'
 
-export default function VisitsPage() {
+type VisitsPageProps = {
+  visits: readonly Visit[]
+  onSave: (visit: CreateVisit) => void
+}
+
+const formId = 'record-visit'
+
+export default function VisitsPage({ visits, onSave }: VisitsPageProps) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [today, setToday] = useState(() => new Date())
-  const visibleVisits = selectVisits(sampleVisits, search)
+  const visibleVisits = selectVisits(visits, search)
+
+  function handleSave(input: CreateVisit) {
+    onSave(input)
+    setIsDrawerOpen(false)
+  }
 
   // Refresh at local midnight if the front desk leaves this page open overnight.
   useEffect(() => {
@@ -68,7 +81,7 @@ export default function VisitsPage() {
           <EmptyResults
             icon={Calendar}
             message={
-              sampleVisits.length === 0 ? 'No visits recorded yet.' : 'No matching visits.'
+              visits.length === 0 ? 'No visits recorded yet.' : 'No matching visits.'
             }
           />
         )}
@@ -79,30 +92,15 @@ export default function VisitsPage() {
           title="Record a visit"
           description="Log who visited whom, and when."
           saveLabel="Save visit"
+          formId={formId}
           onClose={() => setIsDrawerOpen(false)}
         >
-          <fieldset className={styles.fields} disabled>
-            <label>
-              Clinician
-              <select>
-                <option>Select a clinician</option>
-              </select>
-            </label>
-            <label>
-              Patient
-              <select>
-                <option>Select a patient</option>
-              </select>
-            </label>
-            <label>
-              Date &amp; time
-              <input type="datetime-local" />
-            </label>
-            <label>
-              <span>Notes <span className={styles.optional}>(optional)</span></span>
-              <textarea rows={5} placeholder="Add any notes about this visit…" />
-            </label>
-          </fieldset>
+          <VisitForm
+            formId={formId}
+            clinicians={sampleClinicians}
+            patients={samplePatients}
+            onSave={handleSave}
+          />
         </Drawer>
       )}
     </>

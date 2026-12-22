@@ -9,6 +9,16 @@ export function formatPageDate(date: Date): string {
   return pageDateFormatter.format(date)
 }
 
+// datetime-local expects YYYY-MM-DDTHH:mm in the user's local time.
+export function formatLocalDateTime(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+
+  return `${date.getFullYear()}-${month}-${day}T${hours}:${minutes}`
+}
+
 const visitDateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'short',

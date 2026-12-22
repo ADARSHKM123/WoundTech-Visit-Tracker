@@ -8,6 +8,7 @@ type DrawerProps = {
   description: string
   children: ReactNode
   saveLabel: string
+  formId?: string
   onClose: () => void
 }
 
@@ -18,6 +19,7 @@ export default function Drawer({
   description,
   children,
   saveLabel,
+  formId,
   onClose,
 }: DrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -58,7 +60,9 @@ export default function Drawer({
 
         <footer className={styles.footer}>
           <button type="button" onClick={onClose}>Cancel</button>
-          <button type="button" className={styles.save} disabled>{saveLabel}</button>
+          <button type="submit" form={formId} className={styles.save} disabled={!formId}>
+            {saveLabel}
+          </button>
         </footer>
       </div>
     </dialog>,
