@@ -1,14 +1,14 @@
 import { useState, type SubmitEvent } from 'react'
 import styles from '../../components/ui/FormFields.module.css'
 import { formatLocalDateTime } from '../../utils/dates'
-import type { Clinician } from '../clinicians/clinicians.types'
+import type { ClinicianRecord } from '../clinicians/clinicians.types'
 import { formatPatientId } from '../patients/patients.selectors'
 import type { Patient } from '../patients/patients.types'
 import type { CreateVisit } from './visits.types'
 
 type VisitFormProps = {
   formId: string
-  clinicians: readonly Pick<Clinician, 'id' | 'fullName'>[]
+  clinicians: readonly ClinicianRecord[]
   patients: readonly Pick<Patient, 'id' | 'fullName'>[]
   onSave: (visit: CreateVisit) => void
 }
@@ -35,16 +35,31 @@ export default function VisitForm({ formId, clinicians, patients, onSave }: Visi
     <form id={formId} className={styles.fields} onSubmit={handleSubmit}>
       <label>
         Clinician
-        <select required value={clinicianId} onChange={(event) => setClinicianId(event.target.value)}>
+        <select
+          required={true}
+          value={clinicianId}
+          onChange={(event) => setClinicianId(event.target.value)}
+        >
           <option value="">Select a clinician</option>
-          {clinicians.map((clinician) => (
-            <option key={clinician.id} value={clinician.id}>{clinician.fullName}</option>
-          ))}
+          {clinicians.map((clinician) => {
+            const hasSameName = clinicians.some((other) =>
+              other.id !== clinician.id && other.fullName === clinician.fullName
+            )
+            return (
+              <option key={clinician.id} value={clinician.id}>
+                {clinician.fullName} ({clinician.role}){hasSameName && ` #${clinician.id}`}
+              </option>
+            )
+          })}
         </select>
       </label>
       <label>
         Patient
-        <select required value={patientId} onChange={(event) => setPatientId(event.target.value)}>
+        <select
+          required={true}
+          value={patientId}
+          onChange={(event) => setPatientId(event.target.value)}
+        >
           <option value="">Select a patient</option>
           {patients.map((patient) => (
             <option key={patient.id} value={patient.id}>
@@ -57,7 +72,7 @@ export default function VisitForm({ formId, clinicians, patients, onSave }: Visi
         Date &amp; time
         <input
           type="datetime-local"
-          required
+          required={true}
           max="9999-12-31T23:59"
           value={visitedAt}
           onChange={(event) => setVisitedAt(event.target.value)}

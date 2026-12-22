@@ -1,11 +1,12 @@
+import type { Clinician, ClinicianRecord } from '../features/clinicians/clinicians.types'
 import type { Patient, PatientRecord } from '../features/patients/patients.types'
 import type { CreateVisit, Visit } from '../features/visits/visits.types'
 
-export const sampleClinicians = [
-  { id: 1, fullName: 'Dr. Sarah Chen' },
-  { id: 2, fullName: 'James Okafor' },
-  { id: 3, fullName: 'Maria Santos' },
-  { id: 4, fullName: 'Emily Patel' },
+export const sampleClinicians: readonly ClinicianRecord[] = [
+  { id: 1, fullName: 'Dr. Sarah Chen', role: 'Wound Care Physician' },
+  { id: 2, fullName: 'James Okafor', role: 'Registered Nurse' },
+  { id: 3, fullName: 'Maria Santos', role: 'Nurse Practitioner' },
+  { id: 4, fullName: 'Emily Patel', role: 'Registered Nurse' },
 ]
 
 export const samplePatients: readonly PatientRecord[] = [
@@ -16,22 +17,36 @@ export const samplePatients: readonly PatientRecord[] = [
   { id: 5, fullName: 'Dorothy Nguyen', dateOfBirth: '1955-11-03' },
 ]
 
-// Simulate the patient summaries the API will return, including people with no visits.
+// Both directories use the visit time, even when a visit was entered later.
+function getVisitSummary(history: readonly Visit[]) {
+  let lastVisitAt: string | null = null
+
+  for (const visit of history) {
+    if (!lastVisitAt || Date.parse(visit.visitedAt) > Date.parse(lastVisitAt)) {
+      lastVisitAt = visit.visitedAt
+    }
+  }
+
+  return { visitCount: history.length, lastVisitAt }
+}
+
+export function getSampleClinicians(
+  clinicians: readonly ClinicianRecord[],
+  visits: readonly Visit[],
+): Clinician[] {
+  return clinicians.map((clinician) => {
+    const history = visits.filter((visit) => visit.clinicianId === clinician.id)
+    return { ...clinician, ...getVisitSummary(history) }
+  })
+}
+
 export function getSamplePatients(
   patients: readonly PatientRecord[],
   visits: readonly Visit[],
 ): Patient[] {
   return patients.map((patient) => {
     const history = visits.filter((visit) => visit.patientId === patient.id)
-    let lastVisitAt: string | null = null
-
-    for (const visit of history) {
-      if (!lastVisitAt || Date.parse(visit.visitedAt) > Date.parse(lastVisitAt)) {
-        lastVisitAt = visit.visitedAt
-      }
-    }
-
-    return { ...patient, visitCount: history.length, lastVisitAt }
+    return { ...patient, ...getVisitSummary(history) }
   })
 }
 
@@ -40,9 +55,10 @@ export function makeSampleVisit(
   id: number,
   input: CreateVisit,
   patients: readonly PatientRecord[] = samplePatients,
+  clinicians: readonly ClinicianRecord[] = sampleClinicians,
 ): Visit {
   const patient = patients.find((person) => person.id === input.patientId)
-  const clinician = sampleClinicians.find((person) => person.id === input.clinicianId)
+  const clinician = clinicians.find((person) => person.id === input.clinicianId)
   if (!patient || !clinician) throw new Error('Unknown sample patient or clinician.')
 
   return {

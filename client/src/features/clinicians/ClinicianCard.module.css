@@ -1,0 +1,52 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  overflow-wrap: anywhere;
+}
+
+.details {
+  margin-block: var(--space-4) var(--space-5);
+}
+
+.details h2 {
+  font-size: var(--text-card-title);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+}
+
+.details p {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.stats {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+}
+
+.stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.label {
+  color: var(--color-text-secondary);
+}
+
+.lastVisit {
+  text-align: right;
+  font-weight: var(--weight-medium);
+}
+
+.count {
+  text-align: right;
+  font-weight: var(--weight-semibold);
+}

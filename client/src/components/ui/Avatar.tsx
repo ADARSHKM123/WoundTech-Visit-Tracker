@@ -3,6 +3,7 @@ import styles from './Avatar.module.css'
 type AvatarProps = {
   id: number
   name: string
+  variant?: 'patient' | 'clinician'
 }
 
 const colors = [styles.green, styles.blue, styles.gold, styles.purple, styles.red]
@@ -14,12 +15,15 @@ function getInitials(name: string) {
   return (first + last).toUpperCase()
 }
 
-export default function Avatar({ id, name }: AvatarProps) {
+export default function Avatar({ id, name, variant = 'patient' }: AvatarProps) {
   const color = colors[Math.abs(id - 1) % colors.length]
+  const initialsName = variant === 'clinician'
+    ? name.replace(/^(dr|prof|mr|mrs|ms|miss)\.?\s+/i, '')
+    : name
 
   return (
-    <span className={`${styles.avatar} ${color}`}>
-      {getInitials(name)}
+    <span className={`${styles.avatar} ${styles[variant]} ${color}`}>
+      {getInitials(initialsName)}
     </span>
   )
 }

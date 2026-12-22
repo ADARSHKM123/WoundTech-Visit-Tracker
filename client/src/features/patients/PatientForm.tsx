@@ -28,11 +28,9 @@ export default function PatientForm({ formId, onSave }: PatientFormProps) {
         <input
           type="text"
           placeholder="Enter full name"
-          required
-          pattern=".*\S.*"
-          title="Enter a name with at least one non-space character."
+          required={true}
           value={fullName}
-          onChange={(event) => setFullName(event.target.value)}
+          onChange={(event) => setFullName(event.target.value.trimStart())}
         />
       </label>
       <label>

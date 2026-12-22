@@ -3,9 +3,12 @@ export type CreateClinician = {
   role: string
 }
 
-// A clinician can be listed before their first visit.
-export type Clinician = CreateClinician & {
+export type ClinicianRecord = CreateClinician & {
   id: number
+}
+
+// The directory adds statistics from the clinician's full visit history.
+export type Clinician = ClinicianRecord & {
   visitCount: number
   lastVisitAt: string | null
 }

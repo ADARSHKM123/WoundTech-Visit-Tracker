@@ -3,19 +3,36 @@ import { ArrowUpDown, Stethoscope } from 'lucide-react'
 import PageHeading from '../components/layout/PageHeading'
 import Drawer from '../components/ui/Drawer'
 import EmptyResults from '../components/ui/EmptyResults'
-import styles from '../components/ui/FormFields.module.css'
 import ResultsFooter from '../components/ui/ResultsFooter'
 import ResultsPanel from '../components/ui/ResultsPanel'
 import SearchInput from '../components/ui/SearchInput'
 import ToolbarButton from '../components/ui/ToolbarButton'
-import type { Clinician } from '../features/clinicians/clinicians.types'
+import ClinicianForm from '../features/clinicians/ClinicianForm'
+import ClinicianGrid from '../features/clinicians/ClinicianGrid'
+import { selectClinicians } from '../features/clinicians/clinicians.selectors'
+import type { ClinicianRecord, CreateClinician } from '../features/clinicians/clinicians.types'
+import type { Visit } from '../features/visits/visits.types'
+import { getSampleClinicians } from '../mocks/fixtures'
 
-// The clinician directory will supply the visible cards.
-const visibleClinicians: readonly Clinician[] = []
+type CliniciansPageProps = {
+  clinicians: readonly ClinicianRecord[]
+  visits: readonly Visit[]
+  onSave: (clinician: CreateClinician) => void
+}
 
-export default function CliniciansPage() {
+const formId = 'add-clinician'
+
+export default function CliniciansPage({ clinicians, visits, onSave }: CliniciansPageProps) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const directory = getSampleClinicians(clinicians, visits)
+  const visibleClinicians = selectClinicians(directory, search)
+
+  function handleSave(input: CreateClinician) {
+    onSave(input)
+    setSearch('')
+    setIsDrawerOpen(false)
+  }
 
   return (
     <>
@@ -41,10 +58,12 @@ export default function CliniciansPage() {
         }
         footer={<ResultsFooter count={visibleClinicians.length} item="clinician" />}
       >
-        {visibleClinicians.length === 0 && (
+        {visibleClinicians.length > 0 ? (
+          <ClinicianGrid clinicians={visibleClinicians} />
+        ) : (
           <EmptyResults
             icon={Stethoscope}
-            message={search.trim() ? 'No matching clinicians.' : 'No clinicians added yet.'}
+            message={clinicians.length === 0 ? 'No clinicians added yet.' : 'No matching clinicians.'}
           />
         )}
       </ResultsPanel>
@@ -54,18 +73,10 @@ export default function CliniciansPage() {
           title="Add a clinician"
           description="Add a clinician to the home visit team."
           saveLabel="Save clinician"
+          formId={formId}
           onClose={() => setIsDrawerOpen(false)}
         >
-          <fieldset className={styles.fields} disabled>
-            <label>
-              Full name
-              <input type="text" />
-            </label>
-            <label>
-              Role
-              <input type="text" />
-            </label>
-          </fieldset>
+          <ClinicianForm formId={formId} onSave={handleSave} />
         </Drawer>
       )}
     </>

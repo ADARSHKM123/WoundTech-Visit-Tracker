@@ -2,11 +2,21 @@
   display: grid;
   place-items: center;
   flex: none;
+  font-weight: var(--weight-semibold);
+}
+
+.patient {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-pill);
   font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
+}
+
+.clinician {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  font-size: var(--text-control);
 }
 
 .green {
