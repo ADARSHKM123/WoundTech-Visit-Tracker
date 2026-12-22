@@ -1,0 +1,33 @@
+.panel {
+  min-width: 0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+}
+
+.toolbar,
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.toolbar {
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+}
+
+.footer {
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-7);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 640px) {
+  .toolbar,
+  .footer {
+    padding-inline: var(--space-4);
+  }
+}

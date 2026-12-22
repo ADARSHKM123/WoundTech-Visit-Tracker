@@ -1,0 +1,57 @@
+.search {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding-inline: 18px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-search);
+  color: var(--color-text-muted);
+  cursor: text;
+}
+
+/* Keep the field's name available after the placeholder disappears. */
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.search:focus-within {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.input:focus {
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .search {
+    flex-basis: 100%;
+    padding-inline: var(--space-3);
+  }
+
+  .input {
+    font-size: 1rem;
+  }
+}

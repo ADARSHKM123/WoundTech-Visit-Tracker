@@ -10,6 +10,12 @@
   border-radius: var(--radius-shell);
 }
 
+.shell > main {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
 @media (max-width: 1024px) {
   .shell {
     gap: var(--space-8);
