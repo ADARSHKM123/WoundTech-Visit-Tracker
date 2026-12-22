@@ -1,0 +1,47 @@
+.visits {
+  min-width: 860px;
+}
+
+.visits thead th:nth-child(1) {
+  width: 17%;
+}
+
+.visits thead th:nth-child(2) {
+  width: 23%;
+}
+
+.visits thead th:nth-child(3) {
+  width: 22%;
+}
+
+.visits thead th:nth-child(4) {
+  width: 38%;
+}
+
+.visits time {
+  font-weight: var(--weight-medium);
+}
+
+.time {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+}
+
+.patient {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.notes {
+  color: var(--color-text-secondary);
+  white-space: pre-line;
+}
+
+.notes em {
+  color: var(--color-text-muted);
+}

@@ -5,7 +5,12 @@ import EmptyResults from '../components/ui/EmptyResults'
 import ResultsPanel from '../components/ui/ResultsPanel'
 import SearchInput from '../components/ui/SearchInput'
 import ToolbarButton from '../components/ui/ToolbarButton'
+import VisitTable from '../features/visits/VisitTable'
+import type { Visit } from '../features/visits/visits.types'
 import { formatPageDate } from '../utils/dates'
+
+// The visit history will come from the API.
+const visits: readonly Visit[] = []
 
 export default function VisitsPage() {
   const [search, setSearch] = useState('')
@@ -47,10 +52,13 @@ export default function VisitsPage() {
           </>
         }
       >
-        <EmptyResults
-          icon={Calendar}
-          message={search.trim() ? 'No matching visits.' : 'No visits recorded yet.'}
-        />
+        <VisitTable visits={visits} />
+        {visits.length === 0 && (
+          <EmptyResults
+            icon={Calendar}
+            message={search.trim() ? 'No matching visits.' : 'No visits recorded yet.'}
+          />
+        )}
       </ResultsPanel>
     </>
   )
