@@ -1,0 +1,41 @@
+.patients {
+  min-width: 720px;
+}
+
+.patients thead th:first-child {
+  width: 38%;
+}
+
+.patients thead th:nth-child(2),
+.patients thead th:nth-child(3) {
+  width: 25%;
+}
+
+.patients thead th:last-child {
+  width: 12%;
+  text-align: right;
+}
+
+.patients td:last-child {
+  text-align: right;
+  font-weight: var(--weight-semibold);
+}
+
+.patients td:not(:last-child) {
+  color: var(--color-text-secondary);
+}
+
+.patient {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.id {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-secondary);
+}

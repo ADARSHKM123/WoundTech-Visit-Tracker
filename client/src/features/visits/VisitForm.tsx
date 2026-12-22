@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react'
 import styles from '../../components/ui/FormFields.module.css'
 import { formatLocalDateTime } from '../../utils/dates'
 import type { Clinician } from '../clinicians/clinicians.types'
+import { formatPatientId } from '../patients/patients.selectors'
 import type { Patient } from '../patients/patients.types'
 import type { CreateVisit } from './visits.types'
 
@@ -46,7 +47,9 @@ export default function VisitForm({ formId, clinicians, patients, onSave }: Visi
         <select required value={patientId} onChange={(event) => setPatientId(event.target.value)}>
           <option value="">Select a patient</option>
           {patients.map((patient) => (
-            <option key={patient.id} value={patient.id}>{patient.fullName}</option>
+            <option key={patient.id} value={patient.id}>
+              {patient.fullName} ({formatPatientId(patient.id)})
+            </option>
           ))}
         </select>
       </label>

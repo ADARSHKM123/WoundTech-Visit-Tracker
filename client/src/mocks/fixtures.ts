@@ -1,3 +1,4 @@
+import type { Patient, PatientRecord } from '../features/patients/patients.types'
 import type { CreateVisit, Visit } from '../features/visits/visits.types'
 
 export const sampleClinicians = [
@@ -7,17 +8,40 @@ export const sampleClinicians = [
   { id: 4, fullName: 'Emily Patel' },
 ]
 
-export const samplePatients = [
-  { id: 1, fullName: 'Margaret Ellis' },
-  { id: 2, fullName: 'Robert Alvarez' },
-  { id: 3, fullName: 'Linda Park' },
-  { id: 4, fullName: 'Walter Brooks' },
-  { id: 5, fullName: 'Dorothy Nguyen' },
+export const samplePatients: readonly PatientRecord[] = [
+  { id: 1, fullName: 'Margaret Ellis', dateOfBirth: '1952-04-08' },
+  { id: 2, fullName: 'Robert Alvarez', dateOfBirth: '1948-09-17' },
+  { id: 3, fullName: 'Linda Park', dateOfBirth: '1961-02-23' },
+  { id: 4, fullName: 'Walter Brooks', dateOfBirth: '1945-07-12' },
+  { id: 5, fullName: 'Dorothy Nguyen', dateOfBirth: '1955-11-03' },
 ]
 
+// Simulate the patient summaries the API will return, including people with no visits.
+export function getSamplePatients(
+  patients: readonly PatientRecord[],
+  visits: readonly Visit[],
+): Patient[] {
+  return patients.map((patient) => {
+    const history = visits.filter((visit) => visit.patientId === patient.id)
+    let lastVisitAt: string | null = null
+
+    for (const visit of history) {
+      if (!lastVisitAt || Date.parse(visit.visitedAt) > Date.parse(lastVisitAt)) {
+        lastVisitAt = visit.visitedAt
+      }
+    }
+
+    return { ...patient, visitCount: history.length, lastVisitAt }
+  })
+}
+
 // Simulate the names and ID that the API will include in the visit history.
-export function makeSampleVisit(id: number, input: CreateVisit): Visit {
-  const patient = samplePatients.find((person) => person.id === input.patientId)
+export function makeSampleVisit(
+  id: number,
+  input: CreateVisit,
+  patients: readonly PatientRecord[] = samplePatients,
+): Visit {
+  const patient = patients.find((person) => person.id === input.patientId)
   const clinician = sampleClinicians.find((person) => person.id === input.clinicianId)
   if (!patient || !clinician) throw new Error('Unknown sample patient or clinician.')
 

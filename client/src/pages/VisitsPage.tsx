@@ -7,21 +7,23 @@ import ResultsFooter from '../components/ui/ResultsFooter'
 import ResultsPanel from '../components/ui/ResultsPanel'
 import SearchInput from '../components/ui/SearchInput'
 import ToolbarButton from '../components/ui/ToolbarButton'
+import type { PatientRecord } from '../features/patients/patients.types'
 import VisitForm from '../features/visits/VisitForm'
 import VisitTable from '../features/visits/VisitTable'
 import { selectVisits } from '../features/visits/visits.selectors'
 import type { CreateVisit, Visit } from '../features/visits/visits.types'
-import { sampleClinicians, samplePatients } from '../mocks/fixtures'
+import { sampleClinicians } from '../mocks/fixtures'
 import { formatPageDate } from '../utils/dates'
 
 type VisitsPageProps = {
   visits: readonly Visit[]
+  patients: readonly PatientRecord[]
   onSave: (visit: CreateVisit) => void
 }
 
 const formId = 'record-visit'
 
-export default function VisitsPage({ visits, onSave }: VisitsPageProps) {
+export default function VisitsPage({ visits, patients, onSave }: VisitsPageProps) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [today, setToday] = useState(() => new Date())
@@ -98,7 +100,7 @@ export default function VisitsPage({ visits, onSave }: VisitsPageProps) {
           <VisitForm
             formId={formId}
             clinicians={sampleClinicians}
-            patients={samplePatients}
+            patients={patients}
             onSave={handleSave}
           />
         </Drawer>

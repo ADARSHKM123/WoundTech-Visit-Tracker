@@ -25,6 +25,18 @@ const visitDateFormatter = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
 })
 
+// A YYYY-MM-DD birth date should show the same day in every time zone.
+const birthDateFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+export function formatBirthDate(dateOfBirth: string): string {
+  return birthDateFormatter.format(new Date(dateOfBirth))
+}
+
 const visitTimeFormatter = new Intl.DateTimeFormat('en-US', {
   hour: '2-digit',
   minute: '2-digit',

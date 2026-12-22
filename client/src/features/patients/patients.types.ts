@@ -3,9 +3,12 @@ export type CreatePatient = {
   dateOfBirth?: string // Calendar date (YYYY-MM-DD)
 }
 
-// The API calculates these visit statistics from the patient's full history.
-export type Patient = CreatePatient & {
+export type PatientRecord = CreatePatient & {
   id: number
+}
+
+// The directory adds statistics from the patient's full visit history.
+export type Patient = PatientRecord & {
   visitCount: number
   lastVisitAt: string | null
 }

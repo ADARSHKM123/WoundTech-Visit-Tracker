@@ -3,19 +3,36 @@ import { ArrowUpDown, User } from 'lucide-react'
 import PageHeading from '../components/layout/PageHeading'
 import Drawer from '../components/ui/Drawer'
 import EmptyResults from '../components/ui/EmptyResults'
-import styles from '../components/ui/FormFields.module.css'
 import ResultsFooter from '../components/ui/ResultsFooter'
 import ResultsPanel from '../components/ui/ResultsPanel'
 import SearchInput from '../components/ui/SearchInput'
 import ToolbarButton from '../components/ui/ToolbarButton'
-import type { Patient } from '../features/patients/patients.types'
+import PatientForm from '../features/patients/PatientForm'
+import PatientTable from '../features/patients/PatientTable'
+import { selectPatients } from '../features/patients/patients.selectors'
+import type { CreatePatient, PatientRecord } from '../features/patients/patients.types'
+import type { Visit } from '../features/visits/visits.types'
+import { getSamplePatients } from '../mocks/fixtures'
 
-// The patient directory will supply the visible rows.
-const visiblePatients: readonly Patient[] = []
+type PatientsPageProps = {
+  patients: readonly PatientRecord[]
+  visits: readonly Visit[]
+  onSave: (patient: CreatePatient) => void
+}
 
-export default function PatientsPage() {
+const formId = 'add-patient'
+
+export default function PatientsPage({ patients, visits, onSave }: PatientsPageProps) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const directory = getSamplePatients(patients, visits)
+  const visiblePatients = selectPatients(directory, search)
+
+  function handleSave(input: CreatePatient) {
+    onSave(input)
+    setSearch('')
+    setIsDrawerOpen(false)
+  }
 
   return (
     <>
@@ -47,10 +64,11 @@ export default function PatientsPage() {
           />
         }
       >
+        <PatientTable patients={visiblePatients} />
         {visiblePatients.length === 0 && (
           <EmptyResults
             icon={User}
-            message={search.trim() ? 'No matching patients.' : 'No patients added yet.'}
+            message={patients.length === 0 ? 'No patients added yet.' : 'No matching patients.'}
           />
         )}
       </ResultsPanel>
@@ -60,18 +78,10 @@ export default function PatientsPage() {
           title="Add a patient"
           description="Add someone to the patient directory."
           saveLabel="Save patient"
+          formId={formId}
           onClose={() => setIsDrawerOpen(false)}
         >
-          <fieldset className={styles.fields} disabled>
-            <label>
-              Full name
-              <input type="text" />
-            </label>
-            <label>
-              <span>Date of birth <span className={styles.optional}>(optional)</span></span>
-              <input type="date" />
-            </label>
-          </fieldset>
+          <PatientForm formId={formId} onSave={handleSave} />
         </Drawer>
       )}
     </>
