@@ -34,6 +34,10 @@ body {
   line-height: 1.5;
 }
 
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* Let the surrounding layout control spacing between text elements. */
 :where(h1, h2, h3, h4, h5, h6, p) {
   margin: 0;

@@ -1,0 +1,127 @@
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: var(--drawer-width);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: none;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-control);
+  box-shadow: -24px 0 64px -24px rgb(15 31 31 / 35%);
+}
+
+.drawer::backdrop {
+  background-color: rgb(23 48 48 / 32%);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.header,
+.footer {
+  display: flex;
+  flex: none;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-8);
+}
+
+.header {
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-top: 36px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header h2 {
+  font-size: var(--text-drawer-title);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.header p {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-8);
+}
+
+.footer {
+  justify-content: flex-end;
+  gap: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.close,
+.footer button {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.footer button {
+  min-height: 52px;
+  padding-inline: var(--space-6);
+  font-weight: var(--weight-semibold);
+}
+
+.close:hover,
+.footer button:enabled:hover {
+  background-color: var(--color-search);
+}
+
+.footer .save {
+  border-color: transparent;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px), (max-height: 480px) {
+  .header,
+  .body,
+  .footer {
+    padding: var(--space-4);
+  }
+
+  .footer button {
+    padding-inline: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] {
+    animation: slideIn 200ms ease-out;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+}

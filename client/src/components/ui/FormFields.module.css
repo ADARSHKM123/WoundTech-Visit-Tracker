@@ -1,0 +1,41 @@
+.fields {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fields label {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.optional {
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+
+.fields :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  padding: 14px var(--space-4);
+  font-weight: var(--weight-regular);
+  background-color: var(--color-surface);
+}
+
+.fields :disabled {
+  background-color: var(--color-table-header);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.fields textarea {
+  resize: vertical;
+}
