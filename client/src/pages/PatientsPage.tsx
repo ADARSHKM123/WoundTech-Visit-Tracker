@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { ArrowUpDown, User } from 'lucide-react'
+import {  User } from 'lucide-react'
 import PageHeading from '../components/layout/PageHeading'
 import Drawer from '../components/ui/Drawer'
 import EmptyResults from '../components/ui/EmptyResults'
 import ResultsFooter from '../components/ui/ResultsFooter'
 import ResultsPanel from '../components/ui/ResultsPanel'
 import SearchInput from '../components/ui/SearchInput'
-import ToolbarButton from '../components/ui/ToolbarButton'
+// import ToolbarButton from '../components/ui/ToolbarButton'
 import PatientForm from '../features/patients/PatientForm'
 import PatientTable from '../features/patients/PatientTable'
 import { selectPatients } from '../features/patients/patients.selectors'
@@ -53,7 +53,7 @@ export default function PatientsPage({ patients, visits, onSave }: PatientsPageP
               value={search}
               onChange={setSearch}
             />
-            <ToolbarButton icon={ArrowUpDown} label="Sort by" />
+            {/* <ToolbarButton icon={ArrowUpDown} label="Sort by" /> */}
           </>
         }
         footer={

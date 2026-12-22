@@ -7,6 +7,11 @@ type VisitFields = {
   visitedAt: string // ISO 8601 timestamp in UTC
 }
 
+export type VisitFilterValues = {
+  clinicianId?: Clinician['id']
+  patientId?: Patient['id']
+}
+
 export type CreateVisit = VisitFields & {
   notes?: string
 }

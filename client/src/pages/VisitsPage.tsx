@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpDown, Calendar, SlidersHorizontal } from 'lucide-react'
+import { Calendar } from 'lucide-react'
+// import { ArrowUpDown } from 'lucide-react'
 import PageHeading from '../components/layout/PageHeading'
 import Drawer from '../components/ui/Drawer'
 import EmptyResults from '../components/ui/EmptyResults'
 import ResultsFooter from '../components/ui/ResultsFooter'
 import ResultsPanel from '../components/ui/ResultsPanel'
 import SearchInput from '../components/ui/SearchInput'
-import ToolbarButton from '../components/ui/ToolbarButton'
+// import ToolbarButton from '../components/ui/ToolbarButton'
 import type { ClinicianRecord } from '../features/clinicians/clinicians.types'
 import type { PatientRecord } from '../features/patients/patients.types'
+import VisitFilters from '../features/visits/VisitFilters'
 import VisitForm from '../features/visits/VisitForm'
 import VisitTable from '../features/visits/VisitTable'
 import { selectVisits } from '../features/visits/visits.selectors'
-import type { CreateVisit, Visit } from '../features/visits/visits.types'
+import type { CreateVisit, Visit, VisitFilterValues } from '../features/visits/visits.types'
 import { formatPageDate } from '../utils/dates'
 
 type VisitsPageProps = {
@@ -27,8 +29,9 @@ const formId = 'record-visit'
 export default function VisitsPage({ visits, patients, clinicians, onSave }: VisitsPageProps) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState<VisitFilterValues>({})
   const [today, setToday] = useState(() => new Date())
-  const visibleVisits = selectVisits(visits, search)
+  const visibleVisits = selectVisits(visits, search, filters)
 
   function handleSave(input: CreateVisit) {
     onSave(input)
@@ -66,16 +69,21 @@ export default function VisitsPage({ visits, patients, clinicians, onSave }: Vis
               value={search}
               onChange={setSearch}
             />
-            <ToolbarButton icon={Calendar} label="All dates" showChevron />
-            <ToolbarButton icon={SlidersHorizontal} label="Filter" />
-            <ToolbarButton icon={ArrowUpDown} label="Sort by" />
+            {/* <ToolbarButton icon={Calendar} label="All dates" showChevron /> */}
+            <VisitFilters
+              clinicians={clinicians}
+              patients={patients}
+              filters={filters}
+              onApply={setFilters}
+            />
+            {/* <ToolbarButton icon={ArrowUpDown} label="Sort by" /> */}
           </>
         }
         footer={
           <ResultsFooter
             count={visibleVisits.length}
             item="visit"
-            sortLabel="date · newest first"
+            // sortLabel="date · newest first"
           />
         }
       >

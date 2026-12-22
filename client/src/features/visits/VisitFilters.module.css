@@ -1,0 +1,94 @@
+.container {
+  position: relative;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 1;
+  width: 300px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-popover);
+  box-shadow: 0 16px 40px -16px rgb(15 31 31 / 30%);
+}
+
+.fields,
+.fields label {
+  display: grid;
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.fields {
+  padding: var(--space-5);
+  gap: var(--space-4);
+}
+
+.fields label {
+  gap: var(--space-2);
+}
+
+.fields select {
+  min-width: 0;
+  width: 100%;
+  height: 48px;
+  text-overflow: ellipsis;
+  padding-inline: var(--space-3);
+  font-weight: var(--weight-regular);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.actions button {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding-inline: var(--space-3);
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.actions button:hover {
+  background-color: var(--color-search);
+}
+
+.actions .apply {
+  padding-inline: var(--space-5);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.actions .apply:hover {
+  background-color: var(--color-text);
+}
+
+@media (max-width: 640px) {
+  .container,
+  .container > button {
+    width: 100%;
+  }
+
+  .panel {
+    position: static;
+    width: 100%;
+    margin-top: var(--space-2);
+    box-shadow: none;
+  }
+
+  .fields {
+    padding: var(--space-4);
+  }
+}

@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { ArrowUpDown, Stethoscope } from 'lucide-react'
+import {  Stethoscope } from 'lucide-react'
 import PageHeading from '../components/layout/PageHeading'
 import Drawer from '../components/ui/Drawer'
 import EmptyResults from '../components/ui/EmptyResults'
 import ResultsFooter from '../components/ui/ResultsFooter'
 import ResultsPanel from '../components/ui/ResultsPanel'
 import SearchInput from '../components/ui/SearchInput'
-import ToolbarButton from '../components/ui/ToolbarButton'
+// import ToolbarButton from '../components/ui/ToolbarButton'
 import ClinicianForm from '../features/clinicians/ClinicianForm'
 import ClinicianGrid from '../features/clinicians/ClinicianGrid'
 import { selectClinicians } from '../features/clinicians/clinicians.selectors'
@@ -53,7 +53,7 @@ export default function CliniciansPage({ clinicians, visits, onSave }: Clinician
               value={search}
               onChange={setSearch}
             />
-            <ToolbarButton icon={ArrowUpDown} label="Sort by" />
+            {/* <ToolbarButton icon={ArrowUpDown} label="Sort by" /> */}
           </>
         }
         footer={<ResultsFooter count={visibleClinicians.length} item="clinician" />}
