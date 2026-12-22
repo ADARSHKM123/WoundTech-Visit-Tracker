@@ -1,0 +1,18 @@
+# Local environment settings
+.env
+.env.*
+!.env.example
+
+# Local databases and their working files
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
+# Generated files in any package
+node_modules/
+dist/
+coverage/
+*.log

@@ -1,0 +1,149 @@
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  line-height: 1.2;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.name {
+  display: block;
+  font-size: var(--text-card-title);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+}
+
+.caption {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.navigation,
+.link {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+}
+
+.navigation {
+  gap: 6px;
+  padding: 5px;
+}
+
+.link {
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding-inline: var(--space-5);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.link.active {
+  padding-inline: 5px 17px;
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.activeIcon,
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.activeIcon {
+  width: 32px;
+  height: 32px;
+  background-color: var(--color-highlight);
+  color: var(--color-primary);
+}
+
+.userInfo {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: var(--space-2);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.link:not(.active):hover {
+  background-color: var(--color-search);
+}
+
+@media (max-width: 1024px) {
+  .header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .navigation {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .navigation {
+    gap: var(--space-1);
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .link {
+    padding-inline: var(--space-3);
+  }
+
+  .link.active {
+    padding-inline: 5px 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .userInfo {
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: var(--text-caption);
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand {
+    gap: var(--space-2);
+  }
+
+  .navigation {
+    gap: 2px;
+    font-size: 0.8125rem;
+  }
+
+  .link,
+  .link.active {
+    gap: var(--space-1);
+    padding-inline: 5px;
+  }
+}
