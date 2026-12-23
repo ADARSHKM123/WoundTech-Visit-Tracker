@@ -6,10 +6,9 @@ import EmptyResults from '../components/ui/EmptyResults'
 import ResultsFooter from '../components/ui/ResultsFooter'
 import ResultsPanel from '../components/ui/ResultsPanel'
 import SearchInput from '../components/ui/SearchInput'
-// import ToolbarButton from '../components/ui/ToolbarButton'
 import ClinicianForm from '../features/clinicians/ClinicianForm'
 import ClinicianGrid from '../features/clinicians/ClinicianGrid'
-import { selectClinicians } from '../features/clinicians/clinicians.selectors'
+import { searchClinicians } from '../features/clinicians/clinicians.selectors'
 import type { Clinician, CreateClinician } from '../features/clinicians/clinicians.types'
 
 type CliniciansPageProps = {
@@ -24,7 +23,7 @@ export default function CliniciansPage({ clinicians, onSave }: CliniciansPagePro
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [search, setSearch] = useState('')
-  const visibleClinicians = selectClinicians(clinicians, search)
+  const visibleClinicians = searchClinicians(clinicians, search)
 
   function closeDrawer() {
     setSaveError('')
@@ -59,15 +58,12 @@ export default function CliniciansPage({ clinicians, onSave }: CliniciansPagePro
 
       <ResultsPanel
         toolbar={
-          <>
-            <SearchInput
-              label="Search clinicians"
-              placeholder="Search clinicians by name or role…"
-              value={search}
-              onChange={setSearch}
-            />
-            {/* <ToolbarButton icon={ArrowUpDown} label="Sort by" /> */}
-          </>
+          <SearchInput
+            label="Search clinicians"
+            placeholder="Search clinicians by name or role…"
+            value={search}
+            onChange={setSearch}
+          />
         }
         footer={<ResultsFooter count={visibleClinicians.length} item="clinician" />}
       >

@@ -1,16 +1,11 @@
 import type { Clinician } from './clinicians.types'
 
-export function selectClinicians(clinicians: readonly Clinician[], search: string): Clinician[] {
+export function searchClinicians(clinicians: readonly Clinician[], search: string) {
   const query = search.trim().toLowerCase()
-  const matches = clinicians.filter((clinician) =>
+  if (!query) return clinicians
+
+  return clinicians.filter((clinician) =>
     clinician.fullName.toLowerCase().includes(query) ||
     clinician.role.toLowerCase().includes(query)
   )
-
-  // Newest visit first, followed by clinicians who have no visits yet.
-  return matches.sort((a, b) => {
-    if (!a.lastVisitAt) return b.lastVisitAt ? 1 : 0
-    if (!b.lastVisitAt) return -1
-    return Date.parse(b.lastVisitAt) - Date.parse(a.lastVisitAt)
-  })
 }

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Calendar, CircleAlert, Loader, RotateCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
-// import { ArrowUpDown } from 'lucide-react'
 import PageHeading from '../components/layout/PageHeading'
 import Drawer from '../components/ui/Drawer'
 import EmptyResults from '../components/ui/EmptyResults'
@@ -91,23 +90,15 @@ export default function VisitsPage({ patients, clinicians, onVisitSaved }: Visit
               value={search}
               onChange={setSearch}
             />
-            {/* <ToolbarButton icon={Calendar} label="All dates" showChevron /> */}
             <VisitFilters
               clinicians={clinicians}
               patients={patients}
               filters={filters}
               onApply={applyFilters}
             />
-            {/* <ToolbarButton icon={ArrowUpDown} label="Sort by" /> */}
           </>
         }
-        footer={status === 'ready' ? (
-          <ResultsFooter
-            count={visibleVisits.length}
-            item="visit"
-            // sortLabel="date · newest first"
-          />
-        ) : null}
+        footer={status === 'ready' ? <ResultsFooter count={visibleVisits.length} item="visit" /> : null}
       >
         {status === 'loading' && <EmptyResults icon={Loader} message="Loading visits…" />}
         {status === 'refreshing' && <EmptyResults icon={Loader} message="Visit saved. Refreshing visits…" />}

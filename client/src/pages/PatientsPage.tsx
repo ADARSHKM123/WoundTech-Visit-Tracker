@@ -6,10 +6,9 @@ import EmptyResults from '../components/ui/EmptyResults'
 import ResultsFooter from '../components/ui/ResultsFooter'
 import ResultsPanel from '../components/ui/ResultsPanel'
 import SearchInput from '../components/ui/SearchInput'
-// import ToolbarButton from '../components/ui/ToolbarButton'
 import PatientForm from '../features/patients/PatientForm'
 import PatientTable from '../features/patients/PatientTable'
-import { selectPatients } from '../features/patients/patients.selectors'
+import { searchPatients } from '../features/patients/patients.selectors'
 import type { CreatePatient, Patient } from '../features/patients/patients.types'
 
 type PatientsPageProps = {
@@ -24,7 +23,7 @@ export default function PatientsPage({ patients, onSave }: PatientsPageProps) {
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [search, setSearch] = useState('')
-  const visiblePatients = selectPatients(patients, search)
+  const visiblePatients = searchPatients(patients, search)
 
   function closeDrawer() {
     setSaveError('')
@@ -59,15 +58,12 @@ export default function PatientsPage({ patients, onSave }: PatientsPageProps) {
 
       <ResultsPanel
         toolbar={
-          <>
-            <SearchInput
-              label="Search patients"
-              placeholder="Search patients by name or ID…"
-              value={search}
-              onChange={setSearch}
-            />
-            {/* <ToolbarButton icon={ArrowUpDown} label="Sort by" /> */}
-          </>
+          <SearchInput
+            label="Search patients"
+            placeholder="Search patients by name or ID…"
+            value={search}
+            onChange={setSearch}
+          />
         }
         footer={
           <ResultsFooter

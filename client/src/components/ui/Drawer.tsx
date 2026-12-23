@@ -8,9 +8,9 @@ type DrawerProps = {
   description: string
   children: ReactNode
   saveLabel: string
-  isSaving?: boolean
-  saveError?: string
-  formId?: string
+  isSaving: boolean
+  saveError: string
+  formId: string
   onClose: () => void
 }
 
@@ -21,7 +21,7 @@ export default function Drawer({
   description,
   children,
   saveLabel,
-  isSaving = false,
+  isSaving,
   saveError,
   formId,
   onClose,
@@ -70,7 +70,7 @@ export default function Drawer({
 
         <footer className={styles.footer}>
           <button type="button" onClick={onClose} disabled={isSaving}>Cancel</button>
-          <button type="submit" form={formId} className={styles.save} disabled={!formId || isSaving}>
+          <button type="submit" form={formId} className={styles.save} disabled={isSaving}>
             {isSaving ? 'Saving…' : saveLabel}
           </button>
         </footer>
