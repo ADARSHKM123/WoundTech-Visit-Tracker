@@ -101,9 +101,15 @@
   color: var(--color-on-primary);
 }
 
-.save:disabled {
+.panel button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.error {
+  margin-top: var(--space-4);
+  color: #a32b22;
+  font-weight: var(--weight-medium);
 }
 
 @media (max-width: 480px), (max-height: 480px) {

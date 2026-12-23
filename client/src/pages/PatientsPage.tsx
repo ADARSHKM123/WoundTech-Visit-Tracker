@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import {  User } from 'lucide-react'
+import { User } from 'lucide-react'
 import PageHeading from '../components/layout/PageHeading'
 import Drawer from '../components/ui/Drawer'
 import EmptyResults from '../components/ui/EmptyResults'
@@ -10,28 +10,41 @@ import SearchInput from '../components/ui/SearchInput'
 import PatientForm from '../features/patients/PatientForm'
 import PatientTable from '../features/patients/PatientTable'
 import { selectPatients } from '../features/patients/patients.selectors'
-import type { CreatePatient, PatientRecord } from '../features/patients/patients.types'
-import type { Visit } from '../features/visits/visits.types'
-import { getSamplePatients } from '../mocks/fixtures'
+import type { CreatePatient, Patient } from '../features/patients/patients.types'
 
 type PatientsPageProps = {
-  patients: readonly PatientRecord[]
-  visits: readonly Visit[]
-  onSave: (patient: CreatePatient) => void
+  patients: readonly Patient[]
+  onSave: (patient: CreatePatient) => Promise<void>
 }
 
 const formId = 'add-patient'
 
-export default function PatientsPage({ patients, visits, onSave }: PatientsPageProps) {
+export default function PatientsPage({ patients, onSave }: PatientsPageProps) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [search, setSearch] = useState('')
-  const directory = getSamplePatients(patients, visits)
-  const visiblePatients = selectPatients(directory, search)
+  const visiblePatients = selectPatients(patients, search)
 
-  function handleSave(input: CreatePatient) {
-    onSave(input)
-    setSearch('')
+  function closeDrawer() {
+    setSaveError('')
     setIsDrawerOpen(false)
+  }
+
+  async function handleSave(input: CreatePatient) {
+    if (isSaving) return
+
+    setIsSaving(true)
+    setSaveError('')
+    try {
+      await onSave(input)
+      setSearch('')
+      closeDrawer()
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Could not save the patient.')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -79,9 +92,11 @@ export default function PatientsPage({ patients, visits, onSave }: PatientsPageP
           description="Add someone to the patient directory."
           saveLabel="Save patient"
           formId={formId}
-          onClose={() => setIsDrawerOpen(false)}
+          isSaving={isSaving}
+          saveError={saveError}
+          onClose={closeDrawer}
         >
-          <PatientForm formId={formId} onSave={handleSave} />
+          <PatientForm formId={formId} onSave={handleSave} isSaving={isSaving} />
         </Drawer>
       )}
     </>

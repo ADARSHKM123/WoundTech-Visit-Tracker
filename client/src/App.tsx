@@ -1,25 +1,32 @@
 import { useState } from 'react'
+import { CircleAlert, Loader, RotateCw } from 'lucide-react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
+import EmptyResults from './components/ui/EmptyResults'
+import ToolbarButton from './components/ui/ToolbarButton'
 import type { CreateClinician } from './features/clinicians/clinicians.types'
-import type { CreatePatient } from './features/patients/patients.types'
-import type { CreateVisit } from './features/visits/visits.types'
-import { makeSampleVisit, sampleClinicians, samplePatients, sampleVisits } from './mocks/fixtures'
+import { usePatients } from './features/patients/usePatients'
+import type { CreateVisit, Visit } from './features/visits/visits.types'
+import { makeSampleVisit, sampleClinicians } from './mocks/fixtures'
 import VisitsPage from './pages/VisitsPage'
 import PatientsPage from './pages/PatientsPage'
 import CliniciansPage from './pages/CliniciansPage'
 
 export default function App() {
-  // All three pages use the same in-memory visit history until the API owns the data.
-  const [patients, setPatients] = useState(samplePatients)
+  const { patients, status, retry, savePatient } = usePatients()
   const [clinicians, setClinicians] = useState(sampleClinicians)
-  const [visits, setVisits] = useState(sampleVisits)
+  // Sample visits use fictional patient IDs that can overlap with SQLite IDs.
+  const [visits, setVisits] = useState<Visit[]>([])
 
-  function savePatient(input: CreatePatient) {
-    setPatients((current) => {
-      const nextId = Math.max(0, ...current.map((patient) => patient.id)) + 1
-      return [...current, { ...input, id: nextId }]
-    })
+  let patientNotice = null
+  if (status === 'loading') {
+    patientNotice = <EmptyResults icon={Loader} message="Loading patients…" />
+  } else if (status === 'error') {
+    patientNotice = (
+      <EmptyResults icon={CircleAlert} message="Could not load patients. Check the server connection.">
+        <ToolbarButton icon={RotateCw} label="Try again" onClick={retry} />
+      </EmptyResults>
+    )
   }
 
   function saveClinician(input: CreateClinician) {
@@ -42,18 +49,18 @@ export default function App() {
         <Route index element={<Navigate to="/visits" replace />} />
         <Route
           path="visits"
-          element={
+          element={patientNotice ?? (
             <VisitsPage
               visits={visits}
               patients={patients}
               clinicians={clinicians}
               onSave={saveVisit}
             />
-          }
+          )}
         />
         <Route
           path="patients"
-          element={<PatientsPage patients={patients} visits={visits} onSave={savePatient} />}
+          element={patientNotice ?? <PatientsPage patients={patients} onSave={savePatient} />}
         />
         <Route
           path="clinicians"

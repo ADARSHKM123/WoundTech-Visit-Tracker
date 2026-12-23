@@ -8,6 +8,8 @@ type DrawerProps = {
   description: string
   children: ReactNode
   saveLabel: string
+  isSaving?: boolean
+  saveError?: string
   formId?: string
   onClose: () => void
 }
@@ -19,6 +21,8 @@ export default function Drawer({
   description,
   children,
   saveLabel,
+  isSaving = false,
+  saveError,
   formId,
   onClose,
 }: DrawerProps) {
@@ -39,10 +43,13 @@ export default function Drawer({
       ref={dialogRef}
       className={styles.drawer}
       title={title}
-      onCancel={onClose}
+      onCancel={(event) => {
+        event.preventDefault()
+        if (!isSaving) onClose()
+      }}
       onClick={(event) => {
         // The panel fills the dialog. Only backdrop clicks target the dialog itself.
-        if (event.target === event.currentTarget) onClose()
+        if (!isSaving && event.target === event.currentTarget) onClose()
       }}
     >
       <div className={styles.panel}>
@@ -51,17 +58,20 @@ export default function Drawer({
             <h2>{title}</h2>
             <p>{description}</p>
           </div>
-          <button type="button" className={styles.close} title="Close" onClick={onClose}>
+          <button type="button" className={styles.close} title="Close" onClick={onClose} disabled={isSaving}>
             <X {...iconProps} />
           </button>
         </header>
 
-        <div className={styles.body}>{children}</div>
+        <div className={styles.body}>
+          {children}
+          {saveError && <p className={styles.error} role="alert">{saveError}</p>}
+        </div>
 
         <footer className={styles.footer}>
-          <button type="button" onClick={onClose}>Cancel</button>
-          <button type="submit" form={formId} className={styles.save} disabled={!formId}>
-            {saveLabel}
+          <button type="button" onClick={onClose} disabled={isSaving}>Cancel</button>
+          <button type="submit" form={formId} className={styles.save} disabled={!formId || isSaving}>
+            {isSaving ? 'Saving…' : saveLabel}
           </button>
         </footer>
       </div>

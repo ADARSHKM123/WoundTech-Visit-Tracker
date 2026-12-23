@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Calendar } from 'lucide-react'
+import { Link } from 'react-router-dom'
 // import { ArrowUpDown } from 'lucide-react'
 import PageHeading from '../components/layout/PageHeading'
 import Drawer from '../components/ui/Drawer'
@@ -57,7 +58,7 @@ export default function VisitsPage({ visits, patients, clinicians, onSave }: Vis
         title="Visits"
         subtitle="Every recorded visit."
         actionLabel="Record Visit"
-        onAction={() => setIsDrawerOpen(true)}
+        onAction={patients.length ? () => setIsDrawerOpen(true) : undefined}
       />
 
       <ResultsPanel
@@ -88,7 +89,12 @@ export default function VisitsPage({ visits, patients, clinicians, onSave }: Vis
         }
       >
         <VisitTable visits={visibleVisits} />
-        {visibleVisits.length === 0 && (
+        {patients.length === 0 && (
+          <EmptyResults icon={Calendar} message="Add a patient before recording a visit.">
+            <Link to="/patients">Go to Patients</Link>
+          </EmptyResults>
+        )}
+        {patients.length > 0 && visibleVisits.length === 0 && (
           <EmptyResults
             icon={Calendar}
             message={
