@@ -4,16 +4,17 @@ import type { CreateClinician } from './clinicians.types'
 
 type ClinicianFormProps = {
   formId: string
-  onSave: (clinician: CreateClinician) => void
+  onSave: (clinician: CreateClinician) => Promise<void>
+  isSaving: boolean
 }
 
-export default function ClinicianForm({ formId, onSave }: ClinicianFormProps) {
+export default function ClinicianForm({ formId, onSave, isSaving }: ClinicianFormProps) {
   const [fullName, setFullName] = useState('')
   const [role, setRole] = useState('')
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    onSave({
+    void onSave({
       fullName: fullName.trim(),
       role: role.trim(),
     })
@@ -25,6 +26,7 @@ export default function ClinicianForm({ formId, onSave }: ClinicianFormProps) {
         Full name
         <input
           type="text"
+          disabled={isSaving}
           placeholder="Enter full name"
           required={true}
           value={fullName}
@@ -35,6 +37,7 @@ export default function ClinicianForm({ formId, onSave }: ClinicianFormProps) {
         Role
         <input
           type="text"
+          disabled={isSaving}
           placeholder="e.g. Registered Nurse"
           required={true}
           value={role}

@@ -4,37 +4,42 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
 import EmptyResults from './components/ui/EmptyResults'
 import ToolbarButton from './components/ui/ToolbarButton'
-import type { CreateClinician } from './features/clinicians/clinicians.types'
+import { useClinicians } from './features/clinicians/useClinicians'
 import { usePatients } from './features/patients/usePatients'
 import type { CreateVisit, Visit } from './features/visits/visits.types'
-import { makeSampleVisit, sampleClinicians } from './mocks/fixtures'
+import { makeSampleVisit } from './mocks/fixtures'
 import VisitsPage from './pages/VisitsPage'
 import PatientsPage from './pages/PatientsPage'
 import CliniciansPage from './pages/CliniciansPage'
 
-export default function App() {
-  const { patients, status, retry, savePatient } = usePatients()
-  const [clinicians, setClinicians] = useState(sampleClinicians)
-  // Sample visits use fictional patient IDs that can overlap with SQLite IDs.
-  const [visits, setVisits] = useState<Visit[]>([])
-
-  let patientNotice = null
+function getDirectoryNotice(
+  name: string,
+  status: 'loading' | 'ready' | 'error',
+  retry: () => void,
+) {
   if (status === 'loading') {
-    patientNotice = <EmptyResults icon={Loader} message="Loading patients…" />
-  } else if (status === 'error') {
-    patientNotice = (
-      <EmptyResults icon={CircleAlert} message="Could not load patients. Check the server connection.">
+    return <EmptyResults icon={Loader} message={`Loading ${name}…`} />
+  }
+
+  if (status === 'error') {
+    return (
+      <EmptyResults icon={CircleAlert} message={`Could not load ${name}. Check the server connection.`}>
         <ToolbarButton icon={RotateCw} label="Try again" onClick={retry} />
       </EmptyResults>
     )
   }
 
-  function saveClinician(input: CreateClinician) {
-    setClinicians((current) => {
-      const nextId = Math.max(0, ...current.map((clinician) => clinician.id)) + 1
-      return [...current, { ...input, id: nextId }]
-    })
-  }
+  return null
+}
+
+export default function App() {
+  const { patients, status: patientStatus, retry: retryPatients, savePatient } = usePatients()
+  const { clinicians, status: clinicianStatus, retry: retryClinicians, saveClinician } = useClinicians()
+  // Visit creation stays local until the visit API is connected.
+  const [visits, setVisits] = useState<Visit[]>([])
+
+  const patientNotice = getDirectoryNotice('patients', patientStatus, retryPatients)
+  const clinicianNotice = getDirectoryNotice('clinicians', clinicianStatus, retryClinicians)
 
   function saveVisit(input: CreateVisit) {
     setVisits((current) => {
@@ -49,7 +54,7 @@ export default function App() {
         <Route index element={<Navigate to="/visits" replace />} />
         <Route
           path="visits"
-          element={patientNotice ?? (
+          element={patientNotice ?? clinicianNotice ?? (
             <VisitsPage
               visits={visits}
               patients={patients}
@@ -64,7 +69,7 @@ export default function App() {
         />
         <Route
           path="clinicians"
-          element={<CliniciansPage clinicians={clinicians} visits={visits} onSave={saveClinician} />}
+          element={clinicianNotice ?? <CliniciansPage clinicians={clinicians} onSave={saveClinician} />}
         />
       </Route>
       <Route path="*" element={<Navigate to="/visits" replace />} />

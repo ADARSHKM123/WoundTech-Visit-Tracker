@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import {  Stethoscope } from 'lucide-react'
+import { Stethoscope } from 'lucide-react'
 import PageHeading from '../components/layout/PageHeading'
 import Drawer from '../components/ui/Drawer'
 import EmptyResults from '../components/ui/EmptyResults'
@@ -10,28 +10,41 @@ import SearchInput from '../components/ui/SearchInput'
 import ClinicianForm from '../features/clinicians/ClinicianForm'
 import ClinicianGrid from '../features/clinicians/ClinicianGrid'
 import { selectClinicians } from '../features/clinicians/clinicians.selectors'
-import type { ClinicianRecord, CreateClinician } from '../features/clinicians/clinicians.types'
-import type { Visit } from '../features/visits/visits.types'
-import { getSampleClinicians } from '../mocks/fixtures'
+import type { Clinician, CreateClinician } from '../features/clinicians/clinicians.types'
 
 type CliniciansPageProps = {
-  clinicians: readonly ClinicianRecord[]
-  visits: readonly Visit[]
-  onSave: (clinician: CreateClinician) => void
+  clinicians: readonly Clinician[]
+  onSave: (clinician: CreateClinician) => Promise<void>
 }
 
 const formId = 'add-clinician'
 
-export default function CliniciansPage({ clinicians, visits, onSave }: CliniciansPageProps) {
+export default function CliniciansPage({ clinicians, onSave }: CliniciansPageProps) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [search, setSearch] = useState('')
-  const directory = getSampleClinicians(clinicians, visits)
-  const visibleClinicians = selectClinicians(directory, search)
+  const visibleClinicians = selectClinicians(clinicians, search)
 
-  function handleSave(input: CreateClinician) {
-    onSave(input)
-    setSearch('')
+  function closeDrawer() {
+    setSaveError('')
     setIsDrawerOpen(false)
+  }
+
+  async function handleSave(input: CreateClinician) {
+    if (isSaving) return
+
+    setIsSaving(true)
+    setSaveError('')
+    try {
+      await onSave(input)
+      setSearch('')
+      closeDrawer()
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Could not save the clinician.')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -74,9 +87,11 @@ export default function CliniciansPage({ clinicians, visits, onSave }: Clinician
           description="Add a clinician to the home visit team."
           saveLabel="Save clinician"
           formId={formId}
-          onClose={() => setIsDrawerOpen(false)}
+          isSaving={isSaving}
+          saveError={saveError}
+          onClose={closeDrawer}
         >
-          <ClinicianForm formId={formId} onSave={handleSave} />
+          <ClinicianForm formId={formId} onSave={handleSave} isSaving={isSaving} />
         </Drawer>
       )}
     </>

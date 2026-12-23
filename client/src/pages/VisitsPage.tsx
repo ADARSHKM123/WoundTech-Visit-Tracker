@@ -32,6 +32,7 @@ export default function VisitsPage({ visits, patients, clinicians, onSave }: Vis
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<VisitFilterValues>({})
   const [today, setToday] = useState(() => new Date())
+  const canRecordVisit = patients.length > 0 && clinicians.length > 0
   const visibleVisits = selectVisits(visits, search, filters)
 
   function handleSave(input: CreateVisit) {
@@ -58,7 +59,7 @@ export default function VisitsPage({ visits, patients, clinicians, onSave }: Vis
         title="Visits"
         subtitle="Every recorded visit."
         actionLabel="Record Visit"
-        onAction={patients.length ? () => setIsDrawerOpen(true) : undefined}
+        onAction={canRecordVisit ? () => setIsDrawerOpen(true) : undefined}
       />
 
       <ResultsPanel
@@ -94,7 +95,12 @@ export default function VisitsPage({ visits, patients, clinicians, onSave }: Vis
             <Link to="/patients">Go to Patients</Link>
           </EmptyResults>
         )}
-        {patients.length > 0 && visibleVisits.length === 0 && (
+        {patients.length > 0 && clinicians.length === 0 && (
+          <EmptyResults icon={Calendar} message="Add a clinician before recording a visit.">
+            <Link to="/clinicians">Go to Clinicians</Link>
+          </EmptyResults>
+        )}
+        {canRecordVisit && visibleVisits.length === 0 && (
           <EmptyResults
             icon={Calendar}
             message={
