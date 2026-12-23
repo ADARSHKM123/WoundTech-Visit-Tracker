@@ -1,6 +1,6 @@
 import { Link, matchPath, useLocation } from 'react-router-dom'
 import { Calendar, Stethoscope, User } from 'lucide-react'
-// import Logo from './Logo'
+import Logo from './Logo'
 import styles from './Header.module.css'
 
 const iconProps = { size: 15, title: '' }
@@ -17,7 +17,7 @@ export default function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.brand}>
-        {/* <Logo /> */}
+        <Logo />
         <div>
           <span className={styles.name}>Woundtech</span>
           <span className={styles.caption}>Visit Tracker</span>
