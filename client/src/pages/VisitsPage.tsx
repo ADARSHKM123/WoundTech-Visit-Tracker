@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Calendar } from 'lucide-react'
+import { Calendar, CircleAlert, Loader, RotateCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 // import { ArrowUpDown } from 'lucide-react'
 import PageHeading from '../components/layout/PageHeading'
@@ -8,36 +8,56 @@ import EmptyResults from '../components/ui/EmptyResults'
 import ResultsFooter from '../components/ui/ResultsFooter'
 import ResultsPanel from '../components/ui/ResultsPanel'
 import SearchInput from '../components/ui/SearchInput'
-// import ToolbarButton from '../components/ui/ToolbarButton'
+import ToolbarButton from '../components/ui/ToolbarButton'
 import type { ClinicianRecord } from '../features/clinicians/clinicians.types'
 import type { PatientRecord } from '../features/patients/patients.types'
 import VisitFilters from '../features/visits/VisitFilters'
 import VisitForm from '../features/visits/VisitForm'
 import VisitTable from '../features/visits/VisitTable'
-import { selectVisits } from '../features/visits/visits.selectors'
-import type { CreateVisit, Visit, VisitFilterValues } from '../features/visits/visits.types'
+import { useVisits } from '../features/visits/useVisits'
+import { searchVisits } from '../features/visits/visits.selectors'
+import type { CreateVisit } from '../features/visits/visits.types'
 import { formatPageDate } from '../utils/dates'
 
 type VisitsPageProps = {
-  visits: readonly Visit[]
   patients: readonly PatientRecord[]
   clinicians: readonly ClinicianRecord[]
-  onSave: (visit: CreateVisit) => void
+  onVisitSaved: () => void
 }
 
 const formId = 'record-visit'
 
-export default function VisitsPage({ visits, patients, clinicians, onSave }: VisitsPageProps) {
+export default function VisitsPage({ patients, clinicians, onVisitSaved }: VisitsPageProps) {
+  const { visits, filters, applyFilters, status, retry, saveVisit } = useVisits()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [search, setSearch] = useState('')
-  const [filters, setFilters] = useState<VisitFilterValues>({})
   const [today, setToday] = useState(() => new Date())
   const canRecordVisit = patients.length > 0 && clinicians.length > 0
-  const visibleVisits = selectVisits(visits, search, filters)
+  const visibleVisits = searchVisits(visits, search)
+  const hasFilters = filters.patientId !== undefined || filters.clinicianId !== undefined
+  const hasSearch = search.trim() !== ''
 
-  function handleSave(input: CreateVisit) {
-    onSave(input)
+  function closeDrawer() {
+    setSaveError('')
     setIsDrawerOpen(false)
+  }
+
+  async function handleSave(input: CreateVisit) {
+    if (isSaving) return
+
+    setIsSaving(true)
+    setSaveError('')
+    try {
+      await saveVisit(input)
+      closeDrawer()
+      onVisitSaved()
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Could not save the visit.')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   // Refresh at local midnight if the front desk leaves this page open overnight.
@@ -59,7 +79,7 @@ export default function VisitsPage({ visits, patients, clinicians, onSave }: Vis
         title="Visits"
         subtitle="Every recorded visit."
         actionLabel="Record Visit"
-        onAction={canRecordVisit ? () => setIsDrawerOpen(true) : undefined}
+        onAction={canRecordVisit && status !== 'refreshing' ? () => setIsDrawerOpen(true) : undefined}
       />
 
       <ResultsPanel
@@ -76,37 +96,51 @@ export default function VisitsPage({ visits, patients, clinicians, onSave }: Vis
               clinicians={clinicians}
               patients={patients}
               filters={filters}
-              onApply={setFilters}
+              onApply={applyFilters}
             />
             {/* <ToolbarButton icon={ArrowUpDown} label="Sort by" /> */}
           </>
         }
-        footer={
+        footer={status === 'ready' ? (
           <ResultsFooter
             count={visibleVisits.length}
             item="visit"
             // sortLabel="date · newest first"
           />
-        }
+        ) : null}
       >
-        <VisitTable visits={visibleVisits} />
-        {patients.length === 0 && (
-          <EmptyResults icon={Calendar} message="Add a patient before recording a visit.">
-            <Link to="/patients">Go to Patients</Link>
-          </EmptyResults>
-        )}
-        {patients.length > 0 && clinicians.length === 0 && (
-          <EmptyResults icon={Calendar} message="Add a clinician before recording a visit.">
-            <Link to="/clinicians">Go to Clinicians</Link>
-          </EmptyResults>
-        )}
-        {canRecordVisit && visibleVisits.length === 0 && (
+        {status === 'loading' && <EmptyResults icon={Loader} message="Loading visits…" />}
+        {status === 'refreshing' && <EmptyResults icon={Loader} message="Visit saved. Refreshing visits…" />}
+        {(status === 'error' || status === 'refreshError') && (
           <EmptyResults
-            icon={Calendar}
-            message={
-              visits.length === 0 ? 'No visits recorded yet.' : 'No matching visits.'
-            }
-          />
+            icon={CircleAlert}
+            message={status === 'refreshError'
+              ? 'Visit saved. Could not refresh the list.'
+              : 'Could not load visits. Check the server connection.'}
+          >
+            <ToolbarButton icon={RotateCw} label="Try again" onClick={retry} />
+          </EmptyResults>
+        )}
+        {status === 'ready' && (
+          <>
+            <VisitTable visits={visibleVisits} />
+            {patients.length === 0 && (
+              <EmptyResults icon={Calendar} message="Add a patient before recording a visit.">
+                <Link to="/patients">Go to Patients</Link>
+              </EmptyResults>
+            )}
+            {patients.length > 0 && clinicians.length === 0 && (
+              <EmptyResults icon={Calendar} message="Add a clinician before recording a visit.">
+                <Link to="/clinicians">Go to Clinicians</Link>
+              </EmptyResults>
+            )}
+            {canRecordVisit && visibleVisits.length === 0 && (
+              <EmptyResults
+                icon={Calendar}
+                message={hasFilters || hasSearch ? 'No matching visits.' : 'No visits recorded yet.'}
+              />
+            )}
+          </>
         )}
       </ResultsPanel>
 
@@ -116,13 +150,16 @@ export default function VisitsPage({ visits, patients, clinicians, onSave }: Vis
           description="Log who visited whom, and when."
           saveLabel="Save visit"
           formId={formId}
-          onClose={() => setIsDrawerOpen(false)}
+          isSaving={isSaving}
+          saveError={saveError}
+          onClose={closeDrawer}
         >
           <VisitForm
             formId={formId}
             clinicians={clinicians}
             patients={patients}
             onSave={handleSave}
+            isSaving={isSaving}
           />
         </Drawer>
       )}

@@ -5,10 +5,9 @@ import type { Clinician, CreateClinician } from './clinicians.types'
 export function useClinicians() {
   const [clinicians, setClinicians] = useState<Clinician[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [refreshCount, setRefreshCount] = useState(0)
 
   useEffect(() => {
-    if (status !== 'loading') return
-
     const controller = new AbortController()
 
     async function loadClinicians() {
@@ -25,16 +24,18 @@ export function useClinicians() {
 
     loadClinicians()
     return () => controller.abort()
-  }, [status])
+  }, [refreshCount])
 
   async function saveClinician(input: CreateClinician) {
     const clinician = await createClinician(input)
     setClinicians((current) => [...current, clinician])
   }
 
-  function retry() {
+  function refresh() {
     setStatus('loading')
+    // A second save can arrive while the previous request is still loading.
+    setRefreshCount((count) => count + 1)
   }
 
-  return { clinicians, status, retry, saveClinician }
+  return { clinicians, status, refresh, saveClinician }
 }

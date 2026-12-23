@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { CircleAlert, Loader, RotateCw } from 'lucide-react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
@@ -6,8 +5,6 @@ import EmptyResults from './components/ui/EmptyResults'
 import ToolbarButton from './components/ui/ToolbarButton'
 import { useClinicians } from './features/clinicians/useClinicians'
 import { usePatients } from './features/patients/usePatients'
-import type { CreateVisit, Visit } from './features/visits/visits.types'
-import { makeSampleVisit } from './mocks/fixtures'
 import VisitsPage from './pages/VisitsPage'
 import PatientsPage from './pages/PatientsPage'
 import CliniciansPage from './pages/CliniciansPage'
@@ -33,19 +30,18 @@ function getDirectoryNotice(
 }
 
 export default function App() {
-  const { patients, status: patientStatus, retry: retryPatients, savePatient } = usePatients()
-  const { clinicians, status: clinicianStatus, retry: retryClinicians, saveClinician } = useClinicians()
-  // Visit creation stays local until the visit API is connected.
-  const [visits, setVisits] = useState<Visit[]>([])
+  const { patients, status: patientStatus, refresh: refreshPatients, savePatient } = usePatients()
+  const { clinicians, status: clinicianStatus, refresh: refreshClinicians, saveClinician } = useClinicians()
 
-  const patientNotice = getDirectoryNotice('patients', patientStatus, retryPatients)
-  const clinicianNotice = getDirectoryNotice('clinicians', clinicianStatus, retryClinicians)
+  const patientNotice = getDirectoryNotice('patients', patientStatus, refreshPatients)
+  const clinicianNotice = getDirectoryNotice('clinicians', clinicianStatus, refreshClinicians)
+  // Keep the Visits page and its filters mounted while existing directories refresh.
+  const hasVisitOptions = patients.length > 0 && clinicians.length > 0
+  const visitNotice = hasVisitOptions ? null : patientNotice ?? clinicianNotice
 
-  function saveVisit(input: CreateVisit) {
-    setVisits((current) => {
-      const nextId = Math.max(0, ...current.map((visit) => visit.id)) + 1
-      return [makeSampleVisit(nextId, input, patients, clinicians), ...current]
-    })
+  function handleVisitSaved() {
+    refreshPatients()
+    refreshClinicians()
   }
 
   return (
@@ -54,12 +50,11 @@ export default function App() {
         <Route index element={<Navigate to="/visits" replace />} />
         <Route
           path="visits"
-          element={patientNotice ?? clinicianNotice ?? (
+          element={visitNotice ?? (
             <VisitsPage
-              visits={visits}
               patients={patients}
               clinicians={clinicians}
-              onSave={saveVisit}
+              onVisitSaved={handleVisitSaved}
             />
           )}
         />

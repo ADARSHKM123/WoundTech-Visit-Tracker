@@ -10,10 +10,11 @@ type VisitFormProps = {
   formId: string
   clinicians: readonly ClinicianRecord[]
   patients: readonly PatientRecord[]
-  onSave: (visit: CreateVisit) => void
+  onSave: (visit: CreateVisit) => Promise<void>
+  isSaving: boolean
 }
 
-export default function VisitForm({ formId, clinicians, patients, onSave }: VisitFormProps) {
+export default function VisitForm({ formId, clinicians, patients, onSave, isSaving }: VisitFormProps) {
   const [clinicianId, setClinicianId] = useState('')
   const [patientId, setPatientId] = useState('')
   const [visitedAt, setVisitedAt] = useState(() => formatLocalDateTime(new Date()))
@@ -23,7 +24,7 @@ export default function VisitForm({ formId, clinicians, patients, onSave }: Visi
     event.preventDefault()
 
     // The browser gives us strings and a local time. Convert to the visit contract.
-    onSave({
+    void onSave({
       clinicianId: Number(clinicianId),
       patientId: Number(patientId),
       visitedAt: new Date(visitedAt).toISOString(),
@@ -36,6 +37,7 @@ export default function VisitForm({ formId, clinicians, patients, onSave }: Visi
       <label>
         Clinician
         <select
+          disabled={isSaving}
           required={true}
           value={clinicianId}
           onChange={(event) => setClinicianId(event.target.value)}
@@ -47,6 +49,7 @@ export default function VisitForm({ formId, clinicians, patients, onSave }: Visi
       <label>
         Patient
         <select
+          disabled={isSaving}
           required={true}
           value={patientId}
           onChange={(event) => setPatientId(event.target.value)}
@@ -59,6 +62,7 @@ export default function VisitForm({ formId, clinicians, patients, onSave }: Visi
         Date &amp; time
         <input
           type="datetime-local"
+          disabled={isSaving}
           required={true}
           max="9999-12-31T23:59"
           value={visitedAt}
@@ -68,6 +72,7 @@ export default function VisitForm({ formId, clinicians, patients, onSave }: Visi
       <label>
         <span>Notes <span className={styles.optional}>(optional)</span></span>
         <textarea
+          disabled={isSaving}
           rows={5}
           placeholder="Add any notes about this visit…"
           value={notes}
