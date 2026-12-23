@@ -1,6 +1,6 @@
 export type CreatePatient = {
   fullName: string
-  dateOfBirth?: string // Calendar date (YYYY-MM-DD)
+  dateOfBirth: string | null // YYYY-MM-DD when provided
 }
 
 export type PatientRecord = CreatePatient & {

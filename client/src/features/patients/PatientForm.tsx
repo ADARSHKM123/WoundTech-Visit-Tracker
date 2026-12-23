@@ -17,7 +17,7 @@ export default function PatientForm({ formId, onSave }: PatientFormProps) {
     event.preventDefault()
     onSave({
       fullName: fullName.trim(),
-      dateOfBirth: dateOfBirth || undefined,
+      dateOfBirth: dateOfBirth || null,
     })
   }
 

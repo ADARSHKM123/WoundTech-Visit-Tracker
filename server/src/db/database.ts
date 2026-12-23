@@ -1,18 +1,16 @@
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
 const databasePath = path.resolve(import.meta.dirname, '../../data/woundtech.db')
-const schemaPath = path.resolve(import.meta.dirname, '../database/schema.sql')
+const schemaPath = path.join(import.meta.dirname, 'schema.sql')
 
 export function openDatabase(filename = databasePath) {
   const schema = fs.readFileSync(schemaPath, 'utf8')
 
   fs.mkdirSync(path.dirname(filename), { recursive: true })
 
-  const db = new DatabaseSync(filename, {
-    enableForeignKeyConstraints: true,
-  })
+  const db = new DatabaseSync(filename, { enableForeignKeyConstraints: true })
 
   try {
     db.exec(schema)

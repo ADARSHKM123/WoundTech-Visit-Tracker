@@ -2,6 +2,7 @@ import express, { type ErrorRequestHandler } from 'express'
 import type { DatabaseSync } from 'node:sqlite'
 import { createPatientRouter } from './features/patients/patient.routes.ts'
 import { createClinicianRouter } from './features/clinicians/clinician.routes.ts'
+import { createVisitRouter } from './features/visits/visit.routes.ts'
 
 export default function createApp(db: DatabaseSync) {
   const app = express()
@@ -10,6 +11,7 @@ export default function createApp(db: DatabaseSync) {
 
   app.use('/api/patients', createPatientRouter(db))
   app.use('/api/clinicians', createClinicianRouter(db))
+  app.use('/api/visits', createVisitRouter(db))
 
   app.use(handleError)
 
